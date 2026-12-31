@@ -417,3 +417,28 @@ main{overflow-x:clip}
 .creative-service:is(.card-touched,:active,:focus-within){border-color:color-mix(in srgb,var(--gold) 56%,var(--stroke));background-color:color-mix(in srgb,var(--gold) 6%,var(--panel))}
 .creative-service:is(.card-touched,:active,:focus-within)::before{opacity:1;transform:none}
 .resource-bottom:has(>article:only-child){grid-template-columns:1fr}
+
+/* Compact cycling service showcase: pairs on wide screens and one card on
+   phones. No sticky runway, scroll lock or extra empty section height. */
+.service-sequence{position:relative;scroll-margin-top:100px;margin-top:30px}
+.service-sequence-stage>.creative-subheading{margin-top:0}
+.service-sequence-controls[hidden]{display:none}
+.service-sequence-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;flex-wrap:wrap}
+.service-sequence-status{margin:0;color:var(--muted);font-size:.84rem;line-height:1.3}
+.service-sequence-count{font-family:"Space Grotesk",sans-serif;color:var(--gold);font-weight:700;white-space:nowrap}
+.service-cycle-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.service-cycle-actions button{background:none;color:var(--text);border:1px solid var(--stroke);border-radius:30px;padding:7px 13px;min-height:44px;font:inherit;font-size:.8rem;cursor:pointer;transition:background-color .2s,color .2s,border-color .2s}
+.service-cycle-actions button:hover,.service-cycle-actions button:focus-visible{border-color:var(--gold);color:var(--gold)}
+.service-cycle-actions .service-cycle-arrow{width:44px;padding:0;font-size:1.55rem;line-height:1}
+.service-sequence.is-cycling .creative-services-grid{isolation:isolate;overflow:hidden;touch-action:pan-y}
+.service-sequence.is-cycling .creative-service{grid-row:1;grid-column:1;visibility:hidden;pointer-events:none;transition:border-color var(--motion-ui),background-color var(--motion-ui)}
+.service-sequence.is-cycling .creative-service.is-sequence-active{visibility:visible;pointer-events:auto;z-index:1}
+.service-sequence.is-cycling .creative-service.is-sequence-leaving{visibility:visible;pointer-events:none;z-index:0}
+.service-sequence.is-cycling .creative-service.is-sequence-active{animation:service-cycle-glow 620ms ease-out backwards}
+@keyframes service-cycle-glow{0%{border-color:var(--gold);background-color:color-mix(in srgb,var(--gold) 10%,var(--panel))}100%{border-color:var(--stroke);background-color:var(--panel)}}
+@media(min-width:651px){
+ .service-sequence.is-cycling .creative-service:nth-child(even){grid-column:2}
+ .service-sequence.is-cycling .creative-service:last-child:nth-child(odd){grid-column:1/-1;width:calc((100% - 18px)/2);justify-self:center}
+}
+@media(max-width:650px){.service-sequence-controls{gap:8px}.service-sequence-status{font-size:.78rem}.service-cycle-actions{gap:5px}.service-cycle-actions button{padding-inline:10px}.service-cycle-actions .service-cycle-arrow{padding:0}.service-sequence-stage>.creative-subheading h3{font-size:1.5rem}}
+@media(prefers-reduced-motion:reduce){.service-sequence.is-cycling .creative-service{grid-row:auto;grid-column:auto!important;opacity:1;visibility:visible;translate:none;pointer-events:auto;width:auto!important;animation:none!important;transition:none!important}}

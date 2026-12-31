@@ -160,6 +160,85 @@ if(typeof IntersectionObserver==='function'&&!matchMedia('(prefers-reduced-motio
  document.querySelectorAll('.card-reveal:not(.project):not(.featured)').forEach(card=>reveal.observe(card));
 }
 
+// Compact service carousel. It runs only while visible, never intercepts
+// vertical scrolling, and exposes pause, previous/next, and an all-card view.
+document.querySelectorAll('.service-sequence').forEach(sequence=>{
+ if(typeof sequence.querySelector!=='function')return;
+ const grid=sequence.querySelector('.creative-services-grid'),controls=sequence.querySelector('.service-sequence-controls');
+ if(!grid||!controls)return;
+ const cards=[...grid.querySelectorAll(':scope > .creative-service')],count=sequence.querySelector('.service-sequence-count');
+ const toggle=sequence.querySelector('.service-sequence-toggle'),pause=sequence.querySelector('.service-cycle-pause');
+ const next=sequence.querySelector('[data-cycle="next"]'),prev=sequence.querySelector('[data-cycle="previous"]');
+ if(!cards.length||!controls||!toggle||!pause||!next||!prev||typeof cards[0].animate!=='function'||typeof cards[0].getAnimations!=='function')return;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)'),wide=matchMedia('(min-width:651px)');
+ let all=false,enabled=false,index=-1,size=2,total=4,paused=false,inView=false,hovered=false,focused=false,timer=null,touch=null;
+ const stop=()=>{clearTimeout(timer);timer=null};
+ function schedule(){
+  stop();if(!enabled||paused||!inView||hovered||focused||document.hidden)return;
+  timer=setTimeout(()=>{advance(1);schedule()},3200);
+ }
+ function select(n,direction='forward'){
+  n=(n+total)%total;if(n===index)return;
+  sequence.dataset.direction=direction;
+  const start=n*size,end=Math.min(start+size,cards.length);
+  const distance=grid.clientWidth+18, sign=direction==='back'?-1:1;
+  cards.forEach((card,i)=>{
+   const was=card.classList.contains('is-sequence-active'),active=i>=start&&i<end;
+   card.getAnimations().filter(a=>a.id==='service-slide').forEach(a=>a.cancel());
+   card.classList.toggle('is-sequence-leaving',index>=0&&was&&!active);
+   card.classList.toggle('is-sequence-active',active);
+   card.setAttribute('aria-hidden',String(!active));
+   if(index<0||was===active)return;
+   const move=card.animate(
+    active?[{translate:sign*distance+'px 0'},{translate:'0px 0'}]:
+      [{translate:'0px 0'},{translate:-sign*distance+'px 0'}],
+    {duration:500,easing:'cubic-bezier(.25,.65,.3,1)',fill:'both'});
+   move.id='service-slide';
+   move.onfinish=()=>{
+    card.classList.remove('is-sequence-leaving');
+    move.cancel();
+   };
+  });
+  count.textContent=String(start+1).padStart(2,'0')+(end-start>1?'–'+String(end).padStart(2,'0'):'')+' / '+String(cards.length).padStart(2,'0');
+  index=n;
+ }
+ function advance(direction){if(enabled)select(index+direction,direction<0?'back':'forward')}
+ function configure(){
+  stop();cards.forEach(card=>card.getAnimations().filter(a=>a.id==='service-slide').forEach(a=>a.cancel()));size=wide.matches?2:1;total=Math.ceil(cards.length/size);index=-1;
+  enabled=total>1&&!all&&!reduced.matches;
+  sequence.classList.toggle('is-cycling',enabled);
+  controls.hidden=reduced.matches||total<=1;
+  for(const b of [prev,next,pause])b.hidden=!enabled;
+  toggle.textContent=enabled?'Show all':'Cycle cards';toggle.setAttribute('aria-pressed',String(!enabled));
+  if(!enabled){
+   cards.forEach(card=>{card.classList.remove('is-sequence-active','is-sequence-leaving');card.removeAttribute('aria-hidden')});
+   count.textContent='All '+cards.length+' services';
+  }else select(0);
+  schedule();
+ }
+ function syncPause(){pause.textContent=paused?'Play':'Pause';pause.setAttribute('aria-label',paused?'Resume automatic cycling':'Pause automatic cycling')}
+ toggle.addEventListener('click',()=>{all=!all;configure()});
+ pause.addEventListener('click',()=>{paused=!paused;if(!paused)focused=false;syncPause();schedule()});
+ next.addEventListener('click',()=>{advance(1);schedule()});
+ prev.addEventListener('click',()=>{advance(-1);schedule()});
+ grid.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hovered=true;schedule()}});
+ grid.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hovered=false;schedule()}});
+ sequence.addEventListener('focusin',()=>{focused=true;schedule()});
+ sequence.addEventListener('focusout',e=>{if(!sequence.contains(e.relatedTarget)){focused=false;schedule()}});
+ grid.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')touch={x:e.clientX,y:e.clientY}});
+ grid.addEventListener('pointercancel',()=>{touch=null});
+ grid.addEventListener('pointerup',e=>{
+  if(!touch)return;const dx=e.clientX-touch.x,dy=e.clientY-touch.y;touch=null;
+  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4){advance(dx<0?1:-1);schedule()}
+ });
+ if(typeof IntersectionObserver==='function'){
+  const observer=new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;schedule()},{threshold:.25});observer.observe(grid);
+ }
+ document.addEventListener('visibilitychange',schedule);
+ reduced.addEventListener?.('change',configure);wide.addEventListener?.('change',configure);
+ syncPause();configure();
+});
+
 // Non-link informational cards provide brief touch feedback, not fake actions.
 document.querySelectorAll('.about-focus-grid article,.credential-cards article,.project.small,.featured,.creative-service').forEach(card=>{
  if(typeof card.matches!=="function"||!card.matches(".about-focus-grid article,.credential-cards article,.project.small,.featured,.creative-service"))return;
