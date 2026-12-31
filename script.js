@@ -1,6 +1,6 @@
 // Preserve previously shared About / Journey / Books deep links.
-if(location.pathname==="/Karthikeya.in.github.io/"||location.pathname==="/Karthikeya.in.github.io/index.html"){
- const oldPages={"#about":"/Karthikeya.in.github.io/about/","#journey":"/Karthikeya.in.github.io/about/#journey","#books":"/Karthikeya.in.github.io/books/","#learning":"/Karthikeya.in.github.io/resources/#learning","#resources":"/Karthikeya.in.github.io/resources/#resources","#articles":"/Karthikeya.in.github.io/resources/#articles","#videos":"/Karthikeya.in.github.io/resources/#resources","#guides":"/Karthikeya.in.github.io/resources/#guides"};
+if(location.pathname==="/"||location.pathname==="/index.html"){
+ const oldPages={"#about":"/about","#journey":"/about#journey","#books":"/books","#learning":"/resources#learning","#resources":"/resources#resources","#articles":"/resources#articles","#videos":"/resources#resources","#guides":"/resources#guides"};
  if(oldPages[location.hash])location.replace(oldPages[location.hash]);
 }
 const menu=document.querySelector('.menu'),nav=document.querySelector('#nav');

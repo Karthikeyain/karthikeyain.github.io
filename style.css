@@ -127,11 +127,11 @@
 }
 
 /* Agency redesign · original Karthikeya identity · V25 */
-@font-face{font-family:Inter;src:url('/Karthikeya.in.github.io/assets/fonts/inter-regular.woff') format('woff');font-weight:400;font-display:swap}
-@font-face{font-family:Inter;src:url('/Karthikeya.in.github.io/assets/fonts/inter-bold.woff') format('woff');font-weight:700;font-display:swap}
-@font-face{font-family:Space Grotesk;src:url('/Karthikeya.in.github.io/assets/fonts/space-regular.woff') format('woff');font-weight:400;font-display:swap}
-@font-face{font-family:Space Grotesk;src:url('/Karthikeya.in.github.io/assets/fonts/space-bold.woff') format('woff');font-weight:700;font-display:swap}
-@font-face{font-family:Editorial;src:url('/Karthikeya.in.github.io/assets/fonts/editorial-italic.woff') format('woff');font-style:italic;font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url('/assets/fonts/inter-regular.woff') format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url('/assets/fonts/inter-bold.woff') format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:Space Grotesk;src:url('/assets/fonts/space-regular.woff') format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:Space Grotesk;src:url('/assets/fonts/space-bold.woff') format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:Editorial;src:url('/assets/fonts/editorial-italic.woff') format('woff');font-style:italic;font-weight:400;font-display:swap}
 :root{--bg:#10171e;--panel:#17222b;--panel2:#1e2b35;--text:#f3f0e8;--muted:#b6c2ca;--gold:#d7b782;--stroke:#39454d;--max:1310px;--radius:22px}
 html{scroll-padding-top:100px}
 body{font-family:Inter,system-ui,sans-serif;line-height:1.65;background:var(--bg);font-weight:400}

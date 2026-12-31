@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://karthikeyain.github.io/Karthikeya.in.github.io/sitemap.xml
+Sitemap: https://karthikeyain.github.io/sitemap.xml
